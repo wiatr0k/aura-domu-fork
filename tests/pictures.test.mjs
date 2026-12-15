@@ -16,6 +16,27 @@ test('kamera: adres HA i https dają podgląd; javascript:, data: i // nie', () 
   }
 });
 
+test('otwarty podgląd: mount pod ha-camera-stream + MJPEG jako fallback', () => {
+  const c = cam('/api/camera_proxy/camera.x?token=abc');
+  c.camView = 'camera.x';
+  const html = c.cameraViewPanel();
+  assert.match(html, /data-cam-stream="camera\.x"/);
+  assert.match(html, /cam-fallback/);
+  assert.match(html, /camera_proxy_stream\/camera\.x\?token=abc"/);
+});
+
+test('PTZ: pad dla generic / go2rtc, brak dla innych platform', () => {
+  const c = cam('/api/camera_proxy/camera.x?token=abc');
+  c._hass.entities = {'camera.x':{entity_id:'camera.x', platform:'generic'}};
+  c.camView = 'camera.x';
+  const html = c.cameraViewPanel();
+  assert.match(html, /data-act="cam-ptz"/);
+  assert.match(html, /data-dir="up"/);
+  assert.doesNotMatch(html, /cam-zoom|cam-zoom-level|data-act="cam-zoom"/);
+  c._hass.entities = {'camera.x':{entity_id:'camera.x', platform:'bambu_lab'}};
+  assert.doesNotMatch(c.cameraViewPanel(), /cam-ptz/);
+});
+
 test('osoba: zdjęcie tylko z bezpiecznego adresu, inaczej inicjał', () => {
   const c = cardWith(makeHass({entities:[{id:'person.ania', name:'Ania', state:'home', attrs:{entity_picture:'javascript:alert(1)'}}, {id:'person.jan', name:'Jan', state:'home', attrs:{entity_picture:'/api/image/serve/x/512x512'}}]}));
   assert.doesNotMatch(c.personTile(c.row('person.ania')), /<img/);

@@ -352,7 +352,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cam-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;position:relative;z-index:2}
 .cam-view-head .label{max-width:none;flex:1 1 auto;min-width:0;margin:0}
 .cam-view-body{position:relative;width:100%;aspect-ratio:16/9;background:var(--low);overflow:hidden}
-.cam-view-body img{display:block;width:100%;height:100%;object-fit:contain;background:#0b0d12}
+.cam-view-body img,.cam-view-body ha-camera-stream,.cam-view-body video{display:block;width:100%;height:100%;object-fit:contain;background:#0b0d12}
+.cam-view-body ha-camera-stream{position:absolute;inset:0;--video-max-height:100%}
+.cam-view-body .cam-fallback[hidden]{display:none}
+.cam-ptz{position:absolute;right:12px;bottom:12px;z-index:3;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;pointer-events:none}
+.cam-ptz button{pointer-events:auto;appearance:none;border:0;border-radius:12px;background:color-mix(in srgb,#0b0d12 62%,transparent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 #ffffff14 inset,0 8px 18px #0006;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cam-ptz button:active,.cam-ptz button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 55%,#0b0d12);transform:scale(.96)}
+.cam-ptz button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cam-ptz .cam-ptz-up{grid-column:2;grid-row:1}.cam-ptz .cam-ptz-left{grid-column:1;grid-row:2}.cam-ptz .cam-ptz-right{grid-column:3;grid-row:2}.cam-ptz .cam-ptz-down{grid-column:2;grid-row:3}
 .cam-view .note-line{margin:0;padding:10px 14px 14px}
 .cams-with-view{display:grid;gap:14px}
 .cams-with-view .cams{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
@@ -1499,7 +1506,7 @@ const glyphs = {
   play:'M8 5.5v13l11-6.5z', pause:'M8 5h3v14H8z M13 5h3v14h-3z', stop:'M7 7h10v10H7z', prev:'M7 5v14 M18 6l-9 6 9 6z', next:'M17 5v14 M6 6l9 6-9 6z', minus:'M6 12h12', plus:'M6 12h12 M12 6v12',
   pin:'M9 3h6l-1 6 3 3v2H7v-2l3-3z M12 14v7', eye:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   tune:'M4 7h9 M17 7h3 M15 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h11 M19 17h1 M17 15v4', pylon:'M12 3 7.5 21 M12 3l4.5 18 M9 8h6 M6 6h12 M8.4 13h7.2 M8.4 13l8.1 8 M15.6 13l-8.1 8',
-  chevUp:'M6 14l6-6 6 6', chevDown:'M6 10l6 6 6-6', square:'M7.5 7.5h9v9h-9z', cross:'M7 7l10 10 M17 7 7 17',
+  chevUp:'M6 14l6-6 6 6', chevDown:'M6 10l6 6 6-6', chevLeft:'M14 6l-6 6 6 6', chevRight:'M10 6l6 6-6 6', square:'M7.5 7.5h9v9h-9z', cross:'M7 7l10 10 M17 7 7 17',
   car:'M5 14.5l1.6-4.3A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.2L19 14.5 M4 14.5h16v3.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M7.5 15.8h.01 M16.5 15.8h.01',
   battery:'M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M20 10.5v3 M6.5 11v2 M9.5 11v2',
   more:'M6.6 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M13.4 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M20.2 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z',
@@ -1682,7 +1689,7 @@ const EN = {
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
   'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
-  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
+  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Sterowanie kamerą':'Camera controls','W górę':'Up','W dół':'Down','W lewo':'Left','W prawo':'Right','Sterowanie kamerą niedostępne. Otwórz podgląd na żywo.':'Camera controls unavailable. Open the live view.','Kamera nie przyjęła sterowania PTZ.':'The camera rejected the PTZ command.','Kamera nie zatrzymała ruchu.':'The camera did not stop moving.','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
   'Pierwszy trening już blisko':'First practice is close','Pierwszy trening za {x}':'First practice in {x}','Lider {n} +{p} pkt':'Leader {n} +{p} pts','Brak danych':'No data','czekam na stan toru':'waiting for track status','lider':'leader',
@@ -2817,6 +2824,8 @@ class AuraDomu extends HTMLElement {
     window.removeEventListener('popstate',this.onPop);
     window.removeEventListener('hashchange',this.onPop);
     this.resetTileLight();
+    this.stopCameraPtz();
+    this.detachCameraStream();
     this.ui.event = null;
   }
 
@@ -3109,11 +3118,25 @@ class AuraDomu extends HTMLElement {
         try { plot.setPointerCapture?.(ev.pointerId); } catch {}
         this.heatScrub(ev);
       }
-    },{passive:true});
+      const ptzBtn = ev.target.closest?.('[data-act=cam-ptz]');
+      if (ptzBtn && ev.isPrimary !== false) {
+        ev.preventDefault?.();
+        const id = ptzBtn.dataset.id, dir = ptzBtn.dataset.dir, ptz = this.cameraPtzOf(id);
+        if (!id || !dir || !ptz) return;
+        this.stopCameraPtz();
+        ptzBtn.setAttribute('aria-pressed','true');
+        this._ptzHold = {id, dir, ptz, pointerId:ev.pointerId};
+        void this.sendCameraPtz(id, dir, ptz);
+        // Xiaomi motor keeps turning while command repeats; refresh every 700ms while held
+        this._ptzTimer = setInterval(() => { if (this._ptzHold) void this.sendCameraPtz(id, dir, ptz); }, 700);
+        this._ptzSafety = setTimeout(() => this.stopCameraPtz(), 12000);
+      }
+    },{passive:false});
     if (!this.pointerBound) {
       this.pointerBound = true;
       for (const type of ['pointerup','pointercancel']) window.addEventListener(type,ev => {
         this.dragging = false;
+        if (this._ptzHold && (ev.pointerId == null || ev.pointerId === this._ptzHold.pointerId)) this.stopCameraPtz();
         if (this.heatPointerId != null && (ev.pointerId == null || ev.pointerId === this.heatPointerId)) {
           this.heatPointerId = null;
           // leave the last readout visible briefly on touch; clear on next unrelated move
@@ -5136,8 +5159,8 @@ class AuraDomu extends HTMLElement {
     if (page === 'energy') this.renderEnergy(rows);
     if (page === 'media') this.renderMedia();
     if (page === 'security') this.renderSecurity();
-    // obraz na żywo tylko na otwartej zakładce Ochrona
-    else if (this.signatures['#security-cams']?.includes('camera_proxy_stream')) this.setHTML('#security-cams','');
+    // live MJPEG / HA stream only while Security (or a room cam panel) is open
+    else if (this.signatures['#security-cams']?.includes('camera_proxy_stream') || this.signatures['#security-cams']?.includes('data-cam-stream')) this.setHTML('#security-cams','');
     if (page === 'weather') this.renderWeather();
     if (page === 'calendar') this.renderCalendar();
     if (page === 'bins') this.renderBins();
@@ -5148,6 +5171,7 @@ class AuraDomu extends HTMLElement {
     this.shadowRoot.querySelectorAll('[data-act="covers"]').forEach(b=>b.classList.toggle('arm',this.lockArm === `covers:${b.dataset.cmd}`));
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     if (this.idle) this.shadowRoot.querySelectorAll('svg').forEach(svg=>{ try { svg.pauseAnimations?.(); } catch {} });
+    this.syncCameraStream();
   }
 
   // czy w poziomym pasku coś jest schowane z lewej / prawej (strzałki na komputerze)
@@ -5334,6 +5358,47 @@ class AuraDomu extends HTMLElement {
     const open = this.camView === row.id;
     return `<button class="tile cam" data-act="cam-view" data-id="${escapeHTML(row.id)}" data-alert="${alert}" aria-pressed="${open}">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}<span class="cam-label">${icon('shield')}${name}<small>${escapeHTML(note || (row.state === 'idle' ? '' : this.stateText(row)))}</small></span></button>`;
   }
+  // PTZ: YAML `camera_ptz: go2rtc` / per-camera `ptz: {provider,src}` / auto for generic cameras via go2rtc src = object_id
+  cameraPtzOf(entityId, item = null) {
+    if (!entityId?.startsWith?.('camera.')) return null;
+    const fromItem = item?.ptz ?? this.cameraItemOf(entityId)?.ptz;
+    if (fromItem === false) return null;
+    const global = this.config?.camera_ptz;
+    if (global === false && fromItem == null) return null;
+    if (isObj(fromItem)) {
+      if (fromItem.provider === 'onvif' || fromItem.service === 'onvif.ptz') return {provider:'onvif', entity:fromItem.entity || entityId};
+      const src = fromItem.src || entityId.slice(7);
+      return {provider:fromItem.provider || 'go2rtc', src, entity:entityId};
+    }
+    if (fromItem === 'onvif' || global === 'onvif') return {provider:'onvif', entity:entityId};
+    if (fromItem === 'go2rtc' || fromItem === true || global === 'go2rtc' || global === true) return {provider:'go2rtc', src:entityId.slice(7), entity:entityId};
+    // auto: generic cameras (go2rtc / RTSP) get Xiaomi-style PTZ pad
+    const platform = this._hass?.entities?.[entityId]?.platform;
+    if (platform === 'generic' || platform === 'go2rtc' || platform === 'onvif') {
+      return platform === 'onvif' ? {provider:'onvif', entity:entityId} : {provider:'go2rtc', src:entityId.slice(7), entity:entityId};
+    }
+    return null;
+  }
+  cameraItemOf(entityId) {
+    const rooms = this.config?.rooms;
+    if (Array.isArray(rooms)) {
+      for (const room of rooms) {
+        const hit = listOf(room?.cameras).find(c => (typeof c === 'string' ? c : c?.entity) === entityId);
+        if (hit) return typeof hit === 'string' ? {entity:hit} : hit;
+      }
+    }
+    const sec = this.securityConfig()?.cameras;
+    const hit = listOf(sec).find(c => c?.entity === entityId);
+    return hit || null;
+  }
+  cameraPtzPad(entityId) {
+    const ptz = this.cameraPtzOf(entityId);
+    if (!ptz) return '';
+    const id = escapeHTML(entityId);
+    const btn = (dir, cls, glyph, label) => `<button type="button" class="${cls}" data-act="cam-ptz" data-id="${id}" data-dir="${dir}" aria-label="${escapeHTML(T(label))}">${icon(glyph)}</button>`;
+    return `<div class="cam-ptz" role="group" aria-label="${escapeHTML(T('Sterowanie kamerą'))}">${btn('up','cam-ptz-up','chevUp','W górę')}${btn('left','cam-ptz-left','chevLeft','W lewo')}${btn('right','cam-ptz-right','chevRight','W prawo')}${btn('down','cam-ptz-down','chevDown','W dół')}</div>`;
+  }
+  // expanded view: mount HA's native player (WebRTC/HLS) via syncCameraStream; MJPEG img is fallback
   cameraViewPanel(note = '') {
     const id = this.camView;
     if (!id) return '';
@@ -5343,7 +5408,105 @@ class AuraDomu extends HTMLElement {
     const pic = this.cameraPic(row, {live: true});
     const off = !available(row) || row.state === 'off';
     const close = T('Zamknij');
-    return `<article class="tile wide-tile cam-view"><div class="cam-view-head"><span class="label">${icon('shield')}${name}</span><button type="button" class="round heat-fs-btn" data-act="cam-close" title="${escapeHTML(close)}" aria-label="${escapeHTML(close)}">${icon('compress')}</button></div><div class="cam-view-body">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="${name}">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}</div>${note ? `<p class="note-line">${escapeHTML(note)}</p>` : ''}</article>`;
+    const pad = !off ? this.cameraPtzPad(row.id) : '';
+    const body = pic && !off
+      ? `<div class="cam-view-body" data-cam-stream="${escapeHTML(row.id)}"><img class="cam-fallback" src="${escapeHTML(pic)}" alt="${name}">${pad}</div>`
+      : `<div class="cam-view-body"><span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span></div>`;
+    return `<article class="tile wide-tile cam-view"><div class="cam-view-head"><span class="label">${icon('shield')}${name}</span><button type="button" class="round heat-fs-btn" data-act="cam-close" title="${escapeHTML(close)}" aria-label="${escapeHTML(close)}">${icon('compress')}</button></div>${body}${note ? `<p class="note-line">${escapeHTML(note)}</p>` : ''}</article>`;
+  }
+  stopCameraPtz() {
+    clearInterval(this._ptzTimer); this._ptzTimer = null;
+    clearTimeout(this._ptzSafety); this._ptzSafety = null;
+    const hold = this._ptzHold;
+    this._ptzHold = null;
+    this.shadowRoot?.querySelectorAll?.('.cam-ptz button[aria-pressed=true]')?.forEach?.(el => el.removeAttribute('aria-pressed'));
+    if (hold) void this.sendCameraPtz(hold.id, 'stop', hold.ptz);
+  }
+  go2rtcBase() {
+    return this.config?.go2rtc_url || `${location.protocol}//${location.hostname}:1984`;
+  }
+  async go2rtcXiaomiCommand(src, cmd, data) {
+    const url = `${this.go2rtcBase()}/api/xiaomi/command?src=${encodeURIComponent(src)}&cmd=${encodeURIComponent(cmd)}&data=${encodeURIComponent(JSON.stringify(data))}`;
+    const res = await fetch(url, {method:'POST', mode:'cors'});
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new Error(text || String(res.status));
+    }
+    try { return await res.json(); } catch { return null; }
+  }
+  async sendCameraPtz(entityId, dir, ptz = null) {
+    const cfg = ptz || this.cameraPtzOf(entityId);
+    if (!cfg) return false;
+    const op = {left:1, right:2, up:3, down:4, stop:-1001}[dir];
+    if (cfg.provider === 'onvif') {
+      if (dir === 'stop') return this.call(`ptz:${entityId}:stop`,'onvif','ptz',{entity_id:cfg.entity, move_mode:'Stop'},'Kamera nie zatrzymała ruchu.');
+      const data = {entity_id:cfg.entity, move_mode:'ContinuousMove', continuous_duration:0.45, distance:0.3, speed:0.5};
+      if (dir === 'left' || dir === 'right') data.pan = dir.toUpperCase();
+      else data.tilt = dir.toUpperCase();
+      return this.call(`ptz:${entityId}:${dir}`,'onvif','ptz',data,'Kamera nie przyjęła sterowania PTZ.');
+    }
+    // go2rtc Xiaomi MISS motor — call API directly (no rest_command; avoids HA “action not found” toasts)
+    if (op == null) return false;
+    const src = cfg.src || entityId.slice(7);
+    try {
+      await this.go2rtcXiaomiCommand(src, '0x112', {operation: op});
+      return true;
+    } catch {
+      if (dir !== 'stop') this.toast(T('Sterowanie kamerą niedostępne. Otwórz podgląd na żywo.'));
+      return false;
+    }
+  }
+  // load HA frontend player once (same WebRTC/HLS stack as more-info), then reuse across re-renders
+  ensureHaCameraStream() {
+    if (customElements.get('ha-camera-stream')) return Promise.resolve(true);
+    if (this._camStreamLoading) return this._camStreamLoading;
+    this._camStreamLoading = (async () => {
+      try {
+        const helpers = await window.loadCardHelpers?.();
+        if (helpers?.createCardElement) await helpers.createCardElement({type:'picture-entity', entity:'camera.aura_probe', camera_view:'live'});
+      } catch {}
+      try {
+        await Promise.race([
+          customElements.whenDefined('ha-camera-stream'),
+          new Promise(resolve => setTimeout(resolve, 2500)),
+        ]);
+      } catch {}
+      return Boolean(customElements.get('ha-camera-stream'));
+    })();
+    return this._camStreamLoading.finally(() => { this._camStreamLoading = null; });
+  }
+  detachCameraStream() {
+    if (!this._camStream) return;
+    this._camStream.remove();
+    this._camStream = null;
+  }
+  syncCameraStream() {
+    const mount = this.shadowRoot?.querySelector?.('[data-cam-stream]');
+    const id = mount?.getAttribute?.('data-cam-stream') || mount?.dataset?.camStream || null;
+    if (!id || !this._hass?.states?.[id]) { this.detachCameraStream(); return; }
+    void this.attachCameraStream(mount, id);
+  }
+  async attachCameraStream(mount, id) {
+    const ok = await this.ensureHaCameraStream();
+    if (!ok || !this.isConnected) return;
+    // attribute selector: quoted entity_id (dots are fine inside quotes)
+    const current = this.shadowRoot?.querySelector?.(`[data-cam-stream="${id}"]`);
+    if (!current) return;
+    let el = this._camStream;
+    if (!el || el.tagName !== 'HA-CAMERA-STREAM') {
+      el = document.createElement('ha-camera-stream');
+      el.muted = true;
+      el.controls = true;
+      try { el.fitMode = 'contain'; } catch {}
+      this._camStream = el;
+    }
+    if (el.parentElement !== current) {
+      current.querySelectorAll?.('ha-camera-stream')?.forEach?.(node => { if (node !== el) node.remove(); });
+      current.appendChild(el);
+    }
+    current.querySelector?.('.cam-fallback')?.setAttribute?.('hidden', '');
+    try { el.hass = this._hass; } catch {}
+    el.stateObj = this._hass.states[id];
   }
   // roleta / brama: ▲ ■ ▼ według możliwości encji (OPEN 1, CLOSE 2, STOP 8)
   coverTile(item) {
@@ -10550,6 +10713,7 @@ class AuraDomu extends HTMLElement {
       if (this.lockArm !== key) { this.lockArm = key; clearTimeout(this.lockArmTimer); this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000); this.queue(); return; }
       this.lockArm = null; clearTimeout(this.lockArmTimer);
     }
+    if (button?.dataset.act === 'cam-ptz') { ev.preventDefault(); return; }
     if (button?.dataset.act === 'nav-scroll') { const nav = this.$('.nav'); nav.scrollBy({left:Number(button.dataset.dir) * nav.clientWidth * .6,behavior:'smooth'}); return; }
     if (button && (button.dataset.go || button.dataset.room)) {
       if (this.navOpen && button.dataset.slot === 'more') requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true}));
@@ -10679,11 +10843,16 @@ class AuraDomu extends HTMLElement {
     if (act === 'tt-next') { const form = this.$('.tt-form'), data = {}; for (const el of form?.querySelectorAll('[name]') || []) data[el.name] = el.value; void this.ttSubmit(data); }
     if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'cam-view' && id) {
-      this.camView = this.camView === id ? null : id;
+      const next = this.camView === id ? null : id;
+      this.stopCameraPtz();
+      if (!next) this.detachCameraStream();
+      else if (next !== this.camView) this.detachCameraStream();
+      this.camView = next;
       this.queue();
       if (this.camView) requestAnimationFrame(() => this.$('.tile.cam-view')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}));
     }
-    if (act === 'cam-close') { this.camView = null; this.queue(); }
+    if (act === 'cam-close') { this.stopCameraPtz(); this.camView = null; this.detachCameraStream(); this.queue(); }
+    // cam-ptz is driven by pointerdown/up (hold to move); ignore click to avoid a second step
     if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
     if (act === 'clim-mode' && ['thermostat','room','all','selected'].includes(button.dataset.mode)) this.setPrefs(p=>{ const o = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {})}; if (button.dataset.mode === 'thermostat') delete o.mode; else o.mode = button.dataset.mode; if (Object.keys(o).length) p.rooms['@climate'] = o; else delete p.rooms['@climate']; });
     if (act === 'clim-room' && button.dataset.val) this.setPrefs(p=>{ p.rooms['@climate'] = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {}),mode:'room',room:button.dataset.val.slice(0,64)}; });
@@ -11069,7 +11238,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU FORK %c v0.19.13 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU FORK %c v0.19.13-dev.202612151952 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu-fork')) {
   customElements.define('aura-domu-fork',AuraDomu);
   window.customCards = window.customCards || [];

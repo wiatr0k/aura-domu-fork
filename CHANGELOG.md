@@ -2,6 +2,8 @@
 
 ## 0.19.13-fork — sync with upstream
 
+- Kamery: otwarty podgląd używa natywnego `ha-camera-stream` (WebRTC/HLS jak w encji HA), MJPEG zostaje jako fallback.
+- Kamery: sterowanie PTZ (↑↓←→) dla Xiaomi przez go2rtc oraz ONVIF; przytrzymaj przycisk, żeby obracać (bez zoomu).
 - Dom: kafelek **Maszyna HA** (CPU / RAM / zajęta pamięć) z automatycznym wykrywaniem czujników System Monitor / Glances / Hassio i ręcznym wyborem w oknie.
 - Zsynchronizowano forka z oficjalnym **Aura domu v0.19.13**.
 - Zachowano: `custom:aura-domu-fork`, klimat (AC + historia trybu + temperatury), ogrzewanie/CWU, kamery w panelu Aura, przełączniki chrome HA, ukryte tytuły zakładek, przykład Szubin.
